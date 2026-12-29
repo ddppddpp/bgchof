@@ -37,11 +37,7 @@ a list of procedures that calculate the fasting status for each day in a list
 
 
 
-**calculateEaster.py**
-
-***Update - Known Error ***
-The algorythim for calculating the Orthodox Easter Sunday used in this module fails for 2163. Looking for a work arround.
-
+**calculateEasterSunday.py**
 
 Calculate Easter according to the Bulgarian Christian Orthodox Church Typikon (1980 edition, p. 510-512)
 for use in i.e. time shifting holidays and fasting
@@ -51,7 +47,7 @@ Easter Sunday should be the 1st Sunday after the first full moon after the Sprin
 According to Bulgarian Christian Orthodox Typikon,
 the date of easter is found by dividing the year by 28 and by 19 and using lookup tables
 
-the result should be b/w APR 4 and May 11
+Before the century correction the table dates range from April 4 to May 8.
 
 *Correction for Century*
 
@@ -63,10 +59,29 @@ The correction factor for Gregorian vs Julian calendars should be applied as fol
 - 2100 +   14 days (+1 delta)
 more here http://5ko.free.fr/bg/jul.php
 
-The calculations should be valid for years between 1582 and 9999.
+The supported range is 1582 through 2199, inclusive.
 
-*calcEaster* - finds the date of Easter Sunday in the look-up table using modulo dvision in 28 and 19 an calls calculateMonthAndLineNumber
-*calculateMonthAndLineNumber* - finds the month in which Easter Sunday falls and the line number in the look-up table using modulo division in 19.
+The 1980 Typikon (p. 510) prints **30** in column VI of the April table
+for a remainder of 16 modulo 19. We deliberately use **23** before the
+century correction, following the [editor's note in Appendix 12](https://cherkva.org/typikon/appendix/12/#note-ed-7).
+This gives April 23 for Easter in 1916. The same entry gives April 24 in
+2163 after the one-day century adjustment.
+
+If you cached a calendar for 1631, 1726, 1821, 1916 or 2163 before this
+correction, use `python -m bgchof --clear-cache YEAR` for that year. The next lookup
+will rebuild it.
+
+The offline [reference dates](../tests/orthodox_easter.txt) are grouped by
+decade. They were generated with [python-dateutil](https://dateutil.readthedocs.io/en/stable/easter.html)
+2.9.0.post0 using `easter(year, EASTER_JULIAN)` plus
+`timedelta(days=year // 100 - year // 400 - 2)` to convert spring dates to
+the proleptic Gregorian calendar. For 1583–2199 they also match the
+`orthodox_easter_gregorian` column in [Where Tales Began's date table](https://wheretalesbegan.com/festivals/easter-date/easter-date-dates-1583-2299.csv)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
+`calc_easter(year)` uses the remainder modulo 28 to select the column.
+`_calculate_month_and_line_number(year)` uses the remainder modulo 19
+to find the month and row.
 
 **fastingStatus.py**
 

@@ -4,7 +4,9 @@ import sys
 from pathlib import Path
 
 import pytest
-from src import calculateEasterSunday as calculateEaster
+
+import calculateEasterSunday as calculateEaster
+from bgchof_settings import I_FIRST_VALID_YEAR, I_LAST_VALID_YEAR
 
 sys.path.insert(0, str(Path(__file__).parent.parent.resolve()))
 
@@ -138,10 +140,21 @@ class TestEaster:
         """Test Easter for 2157"""
         assert calculateEaster.calcEaster(2157) == datetime.date(2157, 5, 1)
 
-    #    def test_easter_2163(self):
-    #        assert calculateEaster.calcEaster(2163),datetime.date(2163,4,24))
+    def test_easter_reference_dates(self):
+        """Compare every supported year with the independent dates in docs/Modules.md."""
+        reference = Path(__file__).with_name("orthodox_easter.txt")
+        dates = reference.read_text(encoding="ascii").split()
+        years = range(I_FIRST_VALID_YEAR, I_LAST_VALID_YEAR + 1)
+        assert len(dates) == len(years)
 
-    #
+        mismatches = []
+        for year, iso_date in zip(years, dates, strict=True):
+            expected = datetime.date.fromisoformat(iso_date)
+            actual = calculateEaster.calc_easter(year)
+            if actual != expected:
+                mismatches.append((expected, actual))
+        assert not mismatches
+
     def test_easter_2168(self):
         """Test Easter for 2168"""
         assert calculateEaster.calcEaster(2168) == datetime.date(2168, 5, 1)
