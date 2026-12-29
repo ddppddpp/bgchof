@@ -59,9 +59,13 @@ The correction factor for Gregorian vs Julian calendars should be applied as fol
 - 2100 +   14 days (+1 delta)
 more here http://5ko.free.fr/bg/jul.php
 
-The supported range is 1582 through 2199, inclusive. The April table entry
-in column VI for a remainder of 16 modulo 19 is April 23 before the century
-correction. For example, Easter in 2163 falls on April 24.
+The supported range is 1582 through 2199, inclusive.
+
+The 1980 Typikon (p. 510) prints **30** in column VI of the April table
+for a remainder of 16 modulo 19. We deliberately use **23** before the
+century correction, following the [editor's note in Appendix 12](https://cherkva.org/typikon/appendix/12/#note-ed-7).
+This gives April 23 for Easter in 1916. The same entry gives April 24 in
+2163 after the one-day century adjustment.
 
 If you cached a calendar for 1631, 1726, 1821, 1916 or 2163 before this
 correction, use `python -m bgchof --clear-cache YEAR` for that year. The next lookup
