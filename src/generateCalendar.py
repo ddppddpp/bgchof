@@ -94,8 +94,8 @@ def resurrection_fast(input_date: date, input_list: list):
     - first week should be 2 for Mon-Fri and 3 for the weekend
 
     Args:
-        input_year: int, representing the year for which to generate the list.
-        input_list: a list of ints who's value will be modified to match the base fasting.
+        input_date: The date from which the fasting periods are calculated.
+        input_list: Daily fasting status values to update in place.
     Returns:
         fasting_list: A list with applied fasting status values for the Resurrection Fast.
     """
@@ -368,11 +368,10 @@ def main(argv):
     """Check the number of arguments and create a list with fasting status values.
 
     Args:
-        yearNumber: int - the year for which to do calculations
+        argv: Command-line arguments including the program name and the year.
+
     Returns:
-        my_list: a list of 365 integer values (0..6)
-    Raises:
-        valueError: if argument is not an int
+        Daily fasting status values for the year, or None for the wrong argument count.
 
     """
     if (len(argv) > 2) or (len(argv) < 2):

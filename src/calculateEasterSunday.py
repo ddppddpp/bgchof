@@ -59,15 +59,13 @@ def calc_easter(input_year):
     """Calculate Easter Sunday based on look-up tables.
 
     Args:
-        inputYear: an integer representing the year f
-        or which to calculate EasterSunday
-    Returns:
-        result_ate: a datetime.date object
-        representing Easter Sunday for inputYear.
-    Raises
-        ValueError: If inputYear is not set, not an int
-        or not between I_LAST_VALID_YEARand I_FIRST_VALID_YEAR
+        input_year: The calendar year for which to calculate Easter Sunday.
 
+    Returns:
+        The date of Easter Sunday for input_year.
+
+    Raises:
+        ValueError: If input_year is not an integer in the supported range.
     """
     if (
         not input_year
@@ -225,11 +223,8 @@ def main(argv):
     """CLI interface to calculate Easter Sunday.
 
     Args:
-        input_date: An integer argument in the YYYY format.
-        Should be between I_FIRST_VALID_YEAR and I_LAST_VALID_YEAR.
-        Mo arguments or more than one: Returns an error message.
-        Non-int arument: Raises a ValueError.
-
+        argv: Command-line arguments including the program name followed
+            by the year in YYYY format.
     """
     # check for number of arguments -
     # should be one (year) plus one (name of program itself)
