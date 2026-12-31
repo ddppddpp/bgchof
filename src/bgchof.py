@@ -24,11 +24,13 @@ from generateCalendar import date_number, fastingYearList
 # from src.calculateEasterSunday import calcEaster
 
 def _get_fasting_list_for_year(year: int) -> list[int]:
-    """ Common logic to calculate the fasting statuse for year
-        Intended use - to clean up code in get_fasting_message_for_date and
-        
-        Args:
-        Returns:
+    """Load or generate the fasting calendar for a year.
+
+    Args:
+        year: The calendar year to load.
+
+    Returns:
+        The daily fasting status values for the year.
     """
      # check if we have the list structure pre-populated
     my_fasting_list = read_fasting_list(year)
@@ -43,7 +45,7 @@ def get_fasting_message_for_date(input_date: date):
     """Calculate the fasting status and forms a text message for a particular date.
 
     Args:
-        inputDate: a date for which to calculate the status
+        input_date: a date for which to calculate the status
 
     Returns:
         An text string, describing the fasting do's and don'ts
@@ -59,7 +61,7 @@ def get_status_for_date(input_date: date):
     """Calculate the fasting status for a particular date.
 
     Args:
-        inputDate: a date for which to calculate the status
+        input_date: a date for which to calculate the status
 
     Returns:
         An integer (0..6) representing the fasting status
@@ -88,11 +90,9 @@ def main(argv):
     """Evaluate the CLI arguments and calculate the fasting status.
 
     Args:
-        one argument: a date in YYYY-MM-DD format for which to calculate the status
-        zero arguments/no input: defaults to the current date
-        --clear-cache YEAR: clears cache for specified year
-        more than 1 argument: returns an error message
-        anything else: raises a value error
+        argv: Command-line arguments including the program name. Supply a
+            date in YYYY-MM-DD format, omit the date for today, or use
+            --clear-cache YEAR to clear the cache for a given year.
 
     Returns:
         An integer (0..6) representing the fasting status, or None for cache operations
