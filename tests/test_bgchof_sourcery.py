@@ -76,8 +76,11 @@ def test_main(argv, expected_output, test_id, monkeypatch, capsys):
     result = main(argv)
 
     # Assert
+    captured = capsys.readouterr()
     if expected_output is None:
-        captured = capsys.readouterr()
+        assert result == 1, f"Test failed for {test_id}"
         assert captured.err, f"Test failed for {test_id}"
     else:
-        assert result == expected_output, f"Test failed for {test_id}"
+        assert result == 0, f"Test failed for {test_id}"
+        assert captured.out.strip() == expected_output, f"Test failed for {test_id}"
+        assert captured.err == "", f"Test failed for {test_id}"

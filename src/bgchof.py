@@ -86,18 +86,22 @@ def getFastingMessageForDate(input_date: date):
 
 
 
-def main(argv):
+def main(argv=None) -> int:
     """Evaluate the CLI arguments and calculate the fasting status.
 
     Args:
-        argv: Command-line arguments including the program name. Supply a
-            date in YYYY-MM-DD format, omit the date for today, or use
-            --clear-cache YEAR to clear the cache for a given year.
+        argv: Command-line arguments including the program name. Defaults to
+            ``sys.argv`` when omitted. Supply a date in YYYY-MM-DD format,
+            omit the date for today, or use ``--clear-cache YEAR`` to clear
+            the cache for a given year.
 
     Returns:
-        An integer (0..6) representing the fasting status, or None for cache operations
+        Exit status code: 0 on success, 1 on usage or runtime error.
 
     """
+    if argv is None:
+        argv = sys.argv
+
     # Check for cache clearing command
     if len(argv) == 3 and argv[1] == "--clear-cache":
         try:
@@ -105,44 +109,45 @@ def main(argv):
 
             # Check if cache file exists and get its path
             from fasting_io import BGCHOF_CFG_CFG_DATAFILE_PREFIX
+
             cache_file = BGCHOF_CFG_CFG_DATAFILE_PREFIX / f"{year}.csv"
 
             if not cache_file.exists():
                 print(f"No cache file found for year {year}")
-                return None
+                return 0
 
             # Ask for confirmation
             response = input(f"Are you sure you want to delete {cache_file}? (y/N): ")
-            if response.lower() != 'y':
+            if response.lower() != "y":
                 print("Operation cancelled")
-                return None
+                return 0
 
             # Attempt to clear the cache
             result = clear_cache(year)
             if result:
                 print(f"Successfully cleared cache for year {year}")
-            else:
-                print(f"Failed to clear cache for year {year}")
-            return None
+                return 0
+            print(f"Failed to clear cache for year {year}")
+            return 1
 
         except ValueError:
             sys.stderr.write("Error: Year must be a valid integer\n")
-            return None
+            return 1
         except PermissionError as e:
             sys.stderr.write(f"Permission denied: Cannot delete cache file. {e}\n")
-            return None
+            return 1
         except OSError as e:
             sys.stderr.write(f"Error clearing cache: {e}\n")
-            return None
+            return 1
 
     # check for number of arguments - should be one (year) plus one (name of program itself)
     if (len(argv) > 2) or (len(argv) < 1):
         sys.stderr.write("USAGE: python /path/to/bgchof.py [date|--clear-cache YEAR]\n")
         sys.stderr.write("  date: YYYY-MM-DD format (optional, defaults to today)\n")
         sys.stderr.write("  --clear-cache YEAR: clear cache for specified year\n")
-        return None
+        return 1
     elif len(argv) == 1:
-        #print("NoThe argument should be an day in the format yyyy-mm-dd)
+        # print("NoThe argument should be an day in the format yyyy-mm-dd)
         # return None
         d_input_date = date.today()
     else:
@@ -152,10 +157,11 @@ def main(argv):
             d_input_date = date.fromisoformat(s_input_date)
         except ValueError:
             sys.stderr.write("The argument should be an day in the format yyyy-mm-dd\n")
-            return None
+            return 1
 
     # get the status
-    return get_fasting_message_for_date(d_input_date)
+    print(get_fasting_message_for_date(d_input_date))
+    return 0
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
